@@ -429,7 +429,7 @@ install_sleep_hook()
     info "Installing piBrick sleep hook"
     mkdir -p "$(dirname "$sleep_hook")"
     cat > "$sleep_hook" <<'EOF'
-    #!/bin/bash
+#!/bin/bash
 
 PATH=/usr/sbin:/usr/bin:/sbin:/bin
 STATE="/run/pibrick-touchscreen-drivers"
