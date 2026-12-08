@@ -59,6 +59,17 @@ exit_lowpower()
     rm -f "$STATE_FILE"
 }
 
+case "$1" in
+    0)
+        exit_lowpower
+        exit $?
+        ;;
+    1)
+        enter_lowpower
+        exit $?
+        ;;
+esac
+
 if [ -f "$STATE_FILE" ]; then
     exit_lowpower
 else

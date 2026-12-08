@@ -189,6 +189,73 @@
 		};
 	};
 
+	/*
+	 * piBrick RGB status LEDs.
+	 *
+	 * GPIO12: Red
+	 * GPIO13: Green
+	 * GPIO19: Blue
+	 *
+	 * RP1 PWM0 channels:
+	 *   Channel 0: Red
+	 *   Channel 1: Green
+	 *   Channel 3: Blue
+	 *
+	 * PWM frequency: 1 kHz
+	 * Active-low LEDs.
+	 */
+	fragment@4 {
+		target = <&rp1_gpio>;
+		__overlay__ {
+			pibrick_rgb_pins: pibrick_rgb_pins {
+				pins = "gpio12", "gpio13", "gpio19";
+				function = "pwm0";
+				bias-disable;
+			};
+		};
+	};
+
+	fragment@5 {
+		target = <&rp1_pwm0>;
+		__overlay__ {
+			pinctrl-names = "default";
+			pinctrl-0 = <&pibrick_rgb_pins>;
+			status = "okay";
+		};
+	};
+
+	fragment@6 {
+		target-path = "/";
+		__overlay__ {
+			rgb_leds: rgb-leds {
+				compatible = "pwm-leds";
+
+				led-red {
+					label = "usr-red";
+					pwms = <&rp1_pwm0 0 1000000 1>;
+					max-brightness = <255>;
+					default-state = "off";
+				};
+
+				led-green {
+					label = "usr-green";
+					pwms = <&rp1_pwm0 1 1000000 1>;
+					max-brightness = <255>;
+					default-state = "on";
+    				default-brightness = <5>;
+				};
+
+				led-blue {
+					label = "usr-blue";
+					pwms = <&rp1_pwm0 3 1000000 1>;
+					max-brightness = <255>;
+					default-state = "on";
+    				default-brightness = <2>;
+				};
+			};
+		};
+	};
+
 	__overrides__ {
 		battery_capacity = <&pibrick_charger>, "pibrick,battery-capacity-mah:0",
 					   <&pibrick_battery>, "pibrick,battery-capacity-mah:0",

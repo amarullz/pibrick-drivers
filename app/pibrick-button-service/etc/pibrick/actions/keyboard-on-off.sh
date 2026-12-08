@@ -58,6 +58,18 @@ enable_keyboard()
     rm -f "$STATE_FILE"
 }
 
+
+case "$1" in
+    0)
+        disable_keyboard
+        exit $?
+        ;;
+    1)
+        enable_keyboard
+        exit $?
+        ;;
+esac
+
 if [ -f "$STATE_FILE" ]; then
     enable_keyboard
 else

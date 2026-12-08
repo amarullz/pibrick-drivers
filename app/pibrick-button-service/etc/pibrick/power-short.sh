@@ -2,8 +2,7 @@
 
 # Check whether system suspend is supported
 if [ -r /sys/power/state ] && grep -qw "mem" /sys/power/state; then
-    echo "Suspend supported. Entering suspend..."
-    systemctl suspend
+    bash /etc/pibrick/actions/suspend.sh
     exit $?
 fi
 
