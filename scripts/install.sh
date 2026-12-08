@@ -528,16 +528,7 @@ Conflicts=shutdown.target reboot.target halt.target
 
 [Service]
 Type=oneshot
-ExecStart=/bin/bash -c '\
-for addr in 0-0038 0-005a; do \
-    dev=/sys/bus/i2c/devices/$addr; \
-    [ -L "$dev/driver" ] || continue; \
-    driver=$(/usr/bin/basename "$(/usr/bin/readlink -f "$dev/driver")"); \
-    case "$driver" in \
-        edt_ft5x06|hyn_ts) \
-            /sbin/rmmod "$driver" || true ;; \
-    esac; \
-done'
+ExecStart=/bin/bash -c 'rmmod hyn_ts; rmmod edt_ft5x06'
 
 [Install]
 WantedBy=shutdown.target
