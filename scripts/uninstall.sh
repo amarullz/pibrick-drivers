@@ -221,6 +221,7 @@ main()
     rm -rf "${DKMS_SOURCE_DIR}"
     depmod -a
     rm -f /etc/modules-load.d/pibrick.conf
+    rm -f /usr/lib/systemd/system-sleep/pibrick-touchscreen
     remove_existing_dkms
 
     show_status

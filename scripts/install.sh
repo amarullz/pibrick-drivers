@@ -422,6 +422,102 @@ hyn_ts
 EOF
 }
 
+install_sleep_hook()
+{
+    local sleep_hook="/usr/lib/systemd/system-sleep/pibrick-touchscreen"
+
+    info "Installing piBrick sleep hook"
+    mkdir -p "$(dirname "$sleep_hook")"
+    cat > "$sleep_hook" <<'EOF'
+    #!/bin/bash
+
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+STATE="/run/pibrick-touchscreen-drivers"
+TAG="pibrick-touchscreen"
+
+log() {
+    logger -t "$TAG" "$*"
+}
+
+case "$2" in
+    suspend|hibernate|hybrid-sleep)
+        case "$1" in
+            pre)
+                log "Preparing touchscreen drivers for $2"
+
+                : > "$STATE"
+
+                # Find currently bound touchscreen drivers.
+                for addr in 0-0038 0-005a; do
+                    DEV="/sys/bus/i2c/devices/$addr"
+
+                    [ -L "$DEV/driver" ] || continue
+
+                    DRIVER=$(basename "$(readlink -f "$DEV/driver")")
+
+                    case "$DRIVER" in
+                        edt_ft5x06|hyn_ts)
+                            if ! grep -qx "$DRIVER" "$STATE"; then
+                                echo "$DRIVER" >> "$STATE"
+                            fi
+                            ;;
+                    esac
+                done
+
+                if [ ! -s "$STATE" ]; then
+                    log "No bound touchscreen driver found"
+                    rm -f "$STATE"
+                    exit 0
+                fi
+
+                # Unload each detected driver.
+                while IFS= read -r DRIVER; do
+                    [ -n "$DRIVER" ] || continue
+
+                    log "Unloading $DRIVER"
+
+                    if modprobe -r "$DRIVER"; then
+                        log "Successfully unloaded $DRIVER"
+                    else
+                        log "ERROR: Failed to unload $DRIVER"
+                    fi
+                done < "$STATE"
+                ;;
+
+            post)
+                log "Restoring touchscreen drivers after $2"
+
+                if [ ! -s "$STATE" ]; then
+                    log "No saved touchscreen drivers to restore"
+                    exit 0
+                fi
+
+                # Allow GPIO, I2C and display controllers to resume.
+                sleep 1
+
+                while IFS= read -r DRIVER; do
+                    [ -n "$DRIVER" ] || continue
+
+                    log "Reloading $DRIVER"
+
+                    if modprobe "$DRIVER"; then
+                        log "Successfully reloaded $DRIVER"
+                    else
+                        log "ERROR: Failed to reload $DRIVER"
+                    fi
+                done < "$STATE"
+
+                rm -f "$STATE"
+                ;;
+        esac
+        ;;
+esac
+
+exit 0
+EOF
+    chmod 755 "$sleep_hook"
+}
+
 main()
 {
     require_root "$@"
@@ -446,6 +542,7 @@ main()
     remove_existing_dkms
     install_dkms
     install_module_autoload
+    install_sleep_hook
 
     # The DTBO is installed separately because it is not a kernel module.
     install_dtbo
