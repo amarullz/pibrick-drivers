@@ -54,6 +54,15 @@ stop_button_service()
     rm -rf \
         /etc/pibrick
 
+
+    info "Stopping pibrick-touchscreen-shutdown service"
+    systemctl disable \
+        --now \
+        pibrick-touchscreen-shutdown.service \
+        2>/dev/null || true
+    rm -f \
+        /etc/systemd/system/pibrick-touchscreen-shutdown.service
+
     systemctl daemon-reload
 }
 

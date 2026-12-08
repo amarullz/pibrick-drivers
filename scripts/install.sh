@@ -516,6 +516,36 @@ esac
 exit 0
 EOF
     chmod 755 "$sleep_hook"
+
+
+    info "Installing piBrick touchscreen-shutdown service"
+cat > /etc/systemd/system/pibrick-touchscreen-shutdown.service <<'EOF'
+[Unit]
+Description=Unload piBrick touchscreen drivers before shutdown
+DefaultDependencies=no
+Before=shutdown.target reboot.target halt.target
+Conflicts=shutdown.target reboot.target halt.target
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash -c '\
+for addr in 0-0038 0-005a; do \
+    dev=/sys/bus/i2c/devices/$addr; \
+    [ -L "$dev/driver" ] || continue; \
+    driver=$(/usr/bin/basename "$(/usr/bin/readlink -f "$dev/driver")"); \
+    case "$driver" in \
+        edt_ft5x06|hyn_ts) \
+            /sbin/rmmod "$driver" || true ;; \
+    esac; \
+done'
+
+[Install]
+WantedBy=shutdown.target
+EOF
+
+    systemctl daemon-reload
+    systemctl enable pibrick-touchscreen-shutdown.service
+
 }
 
 main()
