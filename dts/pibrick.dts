@@ -112,8 +112,10 @@
 				touchscreen-size-y = <1920>;
 
 				/* Physical touchscreen is mounted 180 degrees. */
+				/*
 				touchscreen-inverted-x;
 				touchscreen-inverted-y;
+				*/
 
 				touchscreen-fuzz = <3>;
 				touchscreen-average-samples = <4>;

@@ -501,7 +501,7 @@ static int pibrick_get_panel_type(struct device *dev)
 	/*
 	 * Touchscreen reset is active-low:
 	 */
-	reset_gpio = devm_gpiod_get_optional(dev, "touch-reset",
+	reset_gpio = gpiod_get_optional(dev, "touch-reset",
 					     GPIOD_OUT_LOW);
 	if (IS_ERR(reset_gpio))
 		return dev_err_probe(dev, PTR_ERR(reset_gpio),
@@ -554,6 +554,13 @@ gpiod_set_value_cansleep(reset_gpio, 1);
 		dev_warn(dev,
 			"Both piBrick touchscreen addresses detected, "
 			"defaulting to 3.92-inch\n");
+
+   /*
+	* Release GPIO17 immediately after detection.
+	* The touchscreen driver can now request it.
+	*/
+	if (reset_gpio)
+		gpiod_put(reset_gpio);
 
 	return PIBRICK_PANEL_392;
 }
