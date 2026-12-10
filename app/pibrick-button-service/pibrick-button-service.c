@@ -130,6 +130,7 @@ static int user_logical_active = 0;
 static int user_long_triggered = 0;
 
 static long long user_press_time = 0;
+static long long user_long_last_triggered_time = 0;
 
 
 /* --------------------------------------------------------------------------
@@ -498,6 +499,8 @@ static void user_long_press(void)
     system(
         "bash /etc/pibrick/user-long.sh"
     );
+
+    user_long_last_triggered_time = monotonic_ms();
 }
 
 
@@ -659,7 +662,9 @@ static void power_release(void)
         return;
     }
 
-    power_short_press();
+    if (user_long_last_triggered_time<monotonic_ms()-USER_LONG_PRESS_MS){
+        power_short_press();
+    }
 }
 
 
