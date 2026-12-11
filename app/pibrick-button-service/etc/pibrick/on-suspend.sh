@@ -11,3 +11,7 @@ rmmod edt_ft5x06
 pinctrl set 13,19 op dh
 pinctrl set 12 ip pd
 
+# Disable power drivers
+rmmod pibrick_battery
+rmmod pibrick_stc3115
+rmmod pibrick_charger

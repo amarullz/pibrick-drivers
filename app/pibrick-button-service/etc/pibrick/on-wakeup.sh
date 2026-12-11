@@ -1,5 +1,10 @@
 #!/bin/bash
 
+# Enable power drivers
+modprobe pibrick_charger
+modprobe pibrick_stc3115
+modprobe pibrick_battery
+
 ## Enable Keyboard
 bash /etc/pibrick/actions/keyboard-on-off.sh 1
 
